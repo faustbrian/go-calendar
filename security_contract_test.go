@@ -92,7 +92,7 @@ func TestDateJSONDiagnosticIsPrivateWithExplicitSyntaxCause(t *testing.T) {
 	retained := calendar.MustDate(2000, time.January, 1)
 	decoded := retained
 	err := decoded.UnmarshalJSON([]byte("#"))
-	if !errors.Is(err, calendar.ErrInvalidFormat) {
+	if err == nil || !errors.Is(err, calendar.ErrInvalidFormat) {
 		t.Fatalf("classification=%v, want invalid format", err)
 	}
 	if strings.Contains(err.Error(), "#") {
