@@ -85,7 +85,7 @@ func NewDate(year int, month time.Month, day int) (Date, error) {
 func MustDate(year int, month time.Month, day int) Date {
 	d, err := NewDate(year, month, day)
 	if err != nil {
-		panic(err)
+		panic(err) //glippy:ignore-line lifecycle/no-process-control -- documented Must constructor: panics on invalid input by contract, for constants and fixtures
 	}
 	return d
 }

@@ -111,7 +111,7 @@ func NewYearMonth(year int, month time.Month) (YearMonth, error) {
 func MustYearMonth(year int, month time.Month) YearMonth {
 	value, err := NewYearMonth(year, month)
 	if err != nil {
-		panic(err)
+		panic(err) //glippy:ignore-line lifecycle/no-process-control -- documented Must constructor: panics on invalid input by contract, for constants and fixtures
 	}
 	return value
 }
