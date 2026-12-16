@@ -1,4 +1,33 @@
 {
   "schema_version": 2,
-  "entries": []
+  "entries": [
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "business/business.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "858a746258f2177b845edd36f75769b58b84643a7056e00f0189b4f1269db5c3",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "date.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "aee15c558fe9b0480c87f4ee0316e1c8762093731b2b6ee922efa966da8c267b",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "timezone/timezone.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "0b388c20f2e561f22afb864acb5fec298849399990009abe77c183efefef1110",
+      "count": 1
+    },
+    {
+      "rule_id": "lifecycle/no-process-control",
+      "path": "units.go",
+      "message_key": "noprocesscontrol",
+      "source_fingerprint": "ced7860f16fc5404e546dffb98235d0cd447bedcf94681db9866d101239323c3",
+      "count": 1
+    }
+  ]
 }
