@@ -70,7 +70,7 @@ func NewHoliday(date calendar.Date, name string, metadata map[string]string) (Ho
 func MustHoliday(date calendar.Date, name string, metadata map[string]string) Holiday {
 	holiday, err := NewHoliday(date, name, metadata)
 	if err != nil {
-		panic(err)
+		panic(err) //glippy:ignore-line lifecycle/no-process-control -- documented Must constructor: panics on invalid input by contract, for constants and fixtures
 	}
 	return holiday
 }

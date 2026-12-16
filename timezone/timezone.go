@@ -118,7 +118,7 @@ func NewLocalDateTime(date calendar.Date, hour, minute, second, nanosecond int) 
 func MustLocalDateTime(date calendar.Date, hour, minute, second, nanosecond int) LocalDateTime {
 	local, err := NewLocalDateTime(date, hour, minute, second, nanosecond)
 	if err != nil {
-		panic(err)
+		panic(err) //glippy:ignore-line lifecycle/no-process-control -- documented Must constructor: panics on invalid input by contract, for constants and fixtures
 	}
 	return local
 }
