@@ -21,9 +21,10 @@ Inspect weekend/holiday configuration before increasing it.
 ## Timezone results changed
 
 Compare Go, OS/container tzdata, zone identity, and stored policy versions. Run
-`golib check --module .` and review the corpus.
+`scripts/check.sh test` and review the corpus.
 
 ## Integration cannot start
 
-The shared `golib` service fixture starts an isolated PostgreSQL instance for
-`golib check --module .`. Never point verification at a production database.
+The integration tests need the `integration` tag and a disposable database in
+`POSTGRES_URL`; CI provides a PostgreSQL service container. Never point
+verification at a production database.

@@ -3,7 +3,7 @@
 [Documentation map](index.md) · [Repository README](../README.md)
 [Next: API reference](api.md)
 
-Benchmarks run through `golib check --module .`. On an Apple M4 Max with Go 1.26.5, representative
+Benchmarks run with `go test -run '^$' -bench . ./...`. On an Apple M4 Max with Go 1.26.5, representative
 local measurements were approximately:
 
 | Operation | Time | Allocations |
@@ -24,7 +24,7 @@ Allocation ceilings are blocking because they are deterministic under the
 pinned Go toolchain: date parse/month/ISO and business lookup/navigation permit
 zero allocations, timezone fold resolution permits four, wire encode/decode
 permit five/four, and native pgx binary encoding permits two. The package-local
-`Test*AllocationBudget*` tests enforce these limits during `make test` and race
+`Test*AllocationBudget*` tests enforce these limits during `go test` and race
 testing. The race build permits two instrumentation-only allocations in the wire
 codec. Wall-clock benchmark values remain evidence rather than noisy CI
 thresholds.

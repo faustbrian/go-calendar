@@ -3,10 +3,10 @@
 [Documentation map](index.md) · [Repository README](../README.md)
 [Next: API reference](api.md)
 
-Use the Go 1.27.2 CI producer and the public `golib` release declared by
-`.golib.yaml`; the module minimum remains Go 1.27.0. Run
-`make check-full` for relevant release qualification and after OS, container,
-Go, or tzdata updates. Review transition corpus drift rather than weakening
+Use the Go version in `.go-version` for CI; the module minimum remains
+Go 1.27.0. Run `scripts/check.sh` and the CI release matrix
+(`release_dry_run`) for relevant release qualification and after OS,
+container, Go, or tzdata updates. Review transition corpus drift rather than weakening
 assertions.
 
 Monitor classified error counts (`invalid_date`, `nonexistent`, `ambiguous`,

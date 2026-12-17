@@ -6,34 +6,30 @@
 | Requirement | Authoritative local evidence |
 | --- | --- |
 | Gregorian and ISO correctness | Exhaustive years 1–9999 differential test |
-| Clamp/reject/overflow and negatives | Arithmetic matrix plus 19 killed mutations |
+| Clamp/reject/overflow and negatives | Arithmetic matrix |
 | Gap/fold and timezone drift | Transition corpus and the typed timezone test operation |
 | Immutable bounded business rules | Property/hostile-input tests and race suite |
-| Canonical hostile parsing | Fuzz targets and exact coverage |
+| Canonical hostile parsing | Fuzz targets |
 | PostgreSQL finite/infinity round trip | Native pgx codec and live integration tests |
 | Concurrency | Shared calendar, location, codec, and corpus tests under race |
-| Production statement coverage | `golib coverage --module .` reports exactly 100.0% |
-| Performance and allocations | `golib check --module .` plus allocation-budget tests |
-| Vulnerabilities and analyzers | vet, Staticcheck, golangci-lint, govulncheck |
+| Performance and allocations | Benchmarks plus allocation-budget tests |
+| Vulnerabilities and analyzers | vet, glippy, govulncheck, gosec |
 
 ## Local release command matrix
 
-Ordinary standalone development uses `go test ./...`. With the qualified public
-verifier, `make check` and `make ci` select bounded local checks, not the full
-matrix below. The manifest's PostgreSQL service and integration tag make that
-Make route different from untagged Go tests. Focused active fuzzing, optional
-single-package mutation and live backend instructions are in
+Ordinary standalone development uses `go test ./...`. Focused active fuzzing
+and live backend instructions are in
 [contributor verification](../CONTRIBUTING.md#verification).
 
 | Command | Scope | Selection boundary |
 | --- | --- | --- |
-| `golib repository check` | manifests and repository policy | repository validation |
-| `make check-full` | tests, race, coverage, mutation, fuzz, API, docs, analyzers, PostgreSQL, provenance, and benchmarks | relevant full assurance |
-| `golib release dry-run --module .` | selected root release contract | explicit release qualification |
-| Shared CI `Required` job | applicable hosted workflow and CodeQL contract | exact-source delivery |
+| `scripts/check.sh` | vet, race-enabled tests with the `integration` tag, glippy, govulncheck and gosec | every change |
+| `API_BASE=<commit> scripts/check.sh api` | API compatibility against `<commit>` | public API changes |
+| CI `release_dry_run` | timezone tests on Linux, macOS and Windows; PostgreSQL 14-18 round trips | explicit release qualification |
+| CI `Required` job | checks, fuzz smoke, provenance, secrets, API, dependency review and CodeQL | exact-source delivery |
 
-Mutation is optional local or scheduled assurance, not a required PR status.
-The full fuzz mapping and budgets remain unchanged. Existing immutable-read
+Mutation testing is optional and local, not a required PR status.
+CI runs a short fuzz smoke for every fuzz target. Existing immutable-read
 race tests remain available at their named risk/full boundary; no new race
 campaign is required for stateless date arithmetic.
 
@@ -93,7 +89,7 @@ See the [Gregorian/ISO vectors](gregorian-iso-vectors.md) and
 | Gregorian/ISO truth tables and arithmetic policy matrix | [Gregorian and ISO vectors](gregorian-iso-vectors.md) and [arithmetic](arithmetic.md) |
 | Timezone transitions, ambiguity, and tzdata compatibility corpus | [Timezone corpus](timezone-corpus.md) and [timezone guidance](timezone.md) |
 | Business provenance, revision, and resource report | [Business calendars](business.md) and [holiday datasets](holiday-datasets.md) |
-| Mutation, fuzz, race, PostgreSQL, and benchmark evidence | This document, `.golib.yaml`, and [performance](performance.md) |
+| Fuzz, race, PostgreSQL, and benchmark evidence | This document, `.github/workflows/ci.yml`, and [performance](performance.md) |
 | API, Carbon migration, timezone, business, security, and FAQ documentation | [API](api.md), [Carbon migration](carbon-migration.md), [timezone](timezone.md), [business](business.md), [security](security.md), and [FAQ](faq.md) |
 | Current release notes | [Changelog](../CHANGELOG.md) |
 
@@ -102,12 +98,8 @@ See the [Gregorian/ISO vectors](gregorian-iso-vectors.md) and
 The local blocking matrix rejects invalid dates, wrong ISO results, arithmetic
 policy drift, DST misresolution, unbounded business searches, caller-data
 mutation, persistence corruption, races, panics, and resource-limit bypasses.
-No holiday dataset is bundled, day ranges use next-day exclusive instants, and
-the full coverage contract remains unchanged. Confirmed defects block affected
-delivery; optional mutation does not become an ordinary PR prerequisite. Hosted
-CI for the exact release revision remains a separate mandatory gate; local
-success does not substitute for a green hosted run.
-
-`calendartest` contains failure-reporting helpers whose failing branches cannot
-be executed without intentionally failing a test. It is excluded from the
-production denominator; all runtime packages remain included.
+No holiday dataset is bundled and day ranges use next-day exclusive instants.
+Confirmed defects block affected delivery; optional mutation does not become
+an ordinary PR prerequisite. Hosted CI for the exact release revision remains
+a separate mandatory gate; local success does not substitute for a green
+hosted run.

@@ -77,17 +77,12 @@ examples, operational constraints, and contributor references.
 
 ## Quality
 
-Start standalone changes with `go test ./...`. With the qualified public
-verifier, `make check` and `make ci` select bounded local checks;
-`make check-full` preserves explicit full assurance. The manifest's PostgreSQL
-service and integration tag make the Make route distinct from untagged Go tests.
+Start standalone changes with `go test ./...`. `scripts/check.sh` runs the
+same checks as CI. The live PostgreSQL tests need the `integration` tag and
+skip unless `POSTGRES_URL` is set; CI provides both.
 See [contributor verification](CONTRIBUTING.md#verification) for focused fuzzing,
-optional local mutation, service and release boundaries, and
+service and release boundaries, and
 [verification](docs/verification.md) for the retained behavioral evidence.
-
-For ecosystem-wide selection and ownership guidance, see the versioned
-[Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and its [Domain utilities family](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection).
 
 ## License
 

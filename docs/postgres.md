@@ -15,9 +15,8 @@ and require exclusive mutation ownership. Finite time.Time/pgx inputs use civil
 components in their supplied location, without automatic UTC conversion.
 Native pgx text/binary codecs and a live PostgreSQL round trip are tested.
 
-`golib check --module .` starts a task-owned PostgreSQL fixture and runs the
-tagged integration suite. CI runs the same contract against the pinned service
-identity.
+CI runs the tagged integration suite against a PostgreSQL service container;
+`POSTGRES_URL` selects the database.
 
 The former `github.com/faustbrian/go-calendar/v2/postgres` import remains a
 deprecated compatibility path. See [adapter migration](migration.md).
