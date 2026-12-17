@@ -4,7 +4,7 @@
 
 1. Read [`AGENTS.md`](AGENTS.md) and the affected package's docs.
 2. Run `go test ./...` or the affected package's narrower tests.
-3. Identify owned dependencies and reverse dependants in `modules.json`.
+3. Inspect direct consumers when changing a public or composition contract.
 4. Preserve unrelated work and generated/corpus provenance.
 
 ## Changes
@@ -24,7 +24,7 @@ the affected stable decision entries, and complete the Specification Decisions
 section of the pull request template. An unresolved interpretation or stale
 source pin is release-blocking; peer behavior cannot silently select policy.
 
-Mutation is optional local or scheduled assurance, not a required PR status.
+Mutation testing is optional and local, not a required PR status.
 Confirmed behavioral and security defects still require a focused regression
 and repair; equivalent/invalid mutants retain reviewed narrow dispositions.
 
@@ -38,28 +38,22 @@ Standalone `go test ./...` runs deterministic tests, fuzz seeds and saved corpus
 regressions. It needs no sibling checkout or ecosystem goal ledger. Tagged live
 PostgreSQL tests are separate from this untagged Go route.
 
-With the checksum-pinned public verifier selected by `.golib.yaml`, use:
+`scripts/check.sh` runs the same checks as CI: `go vet`, `go test -race`, the
+glippy lint configured in `.glippy.toml`, govulncheck and gosec. Tests and vet
+use the `integration` tag. Tool versions are pinned in `tools/go.mod`, so the
+Go toolchain is the only prerequisite. Run one step with
+`scripts/check.sh test` (or `vet`, `lint`, `vuln`, `gosec`).
+`API_BASE=<commit> scripts/check.sh api` fails on incompatible API changes
+since that commit; CI runs it against the pull request's base. CI provides
+PostgreSQL, checks the holiday-dataset provenance contract and runs a short
+fuzz smoke for each of the eleven fuzz targets. Public API, timezone,
+persistence and adapter changes retain their affected compatibility,
+integration, corpus and direct-consumer checks.
 
-```bash
-make inventory
-make check
-make ci
-```
-
-`check` and `ci` use bounded local checks; ordinary CI consumes the public
-binary rather than building the verifier from source. The manifest requires
-PostgreSQL and the `integration` test tag, so the service-aware Make route may
-require Docker and is not equivalent to untagged Go tests. No new ordinary race
-campaign is required for the immutable core. Public API, timezone, persistence
-and adapter changes retain their affected compatibility, integration, corpus
-and direct-consumer checks. Preserve the holiday-dataset provenance contract.
-
-Short active exploration selects one target. Optional local mutation selects
-one package; neither command is an all-change prerequisite:
+Short active exploration selects one target:
 
 ```bash
 GOMAXPROCS=2 go test -run '^$' -fuzz '^FuzzParseDate$' -fuzztime=2s -parallel=1 -timeout=2m .
-golib mutation --module . --package ./business
 ```
 
 For PostgreSQL changes, use a disposable database and run both the canonical
@@ -70,26 +64,26 @@ POSTGRES_URL='postgres://postgres:postgres@127.0.0.1:5432/calendar?sslmode=disab
 go test -tags=integration -run '^TestPostgreSQLDateRoundTrip$' -count=1 -timeout=5m ./adapters/postgres ./postgres
 ```
 
-`make check-full` preserves explicit full assurance, including the timezone
-selection, provenance refusal, all eleven native fuzz budgets and benchmarks.
-Relevant release qualification uses `golib release dry-run --module .`; the
-manual release workflow additionally retains its OS and PostgreSQL matrices.
-The selected security diagnostic remains development qualification, not release
-substitution. Report unavailable, skipped and failed boundaries honestly; a
-local pass is not full assurance, hosted-CI or public-release qualification.
+Before a release, run CI by hand with `release_dry_run` to add the timezone
+tests on Linux, macOS and Windows and the PostgreSQL round trips on
+PostgreSQL 14 to 18. Report unavailable, skipped and failed boundaries
+honestly; a local pass is not hosted-CI or public-release qualification.
+
+glippy accepts the existing findings recorded in `.glippy-baseline.json`; new
+findings fail. Fix a finding, or suppress it inline with
+`//glippy:ignore <rule> <reason>`. Regenerate the baseline after fixing
+findings with:
+
+```bash
+GOWORK=off go tool -modfile=tools/go.mod glippy lint --config=.glippy.toml --generate-baseline=.glippy-baseline.json ./...
+```
+
+Secret scanning runs gitleaks with `.gitleaks.toml`. Reviewed false positives
+go in `.gitleaksignore` as exact finding fingerprints.
 
 ## Adding A Module
 
 Follow [repository structure policy](AGENTS.md#repository-structure). New modules
-require an explicit purpose, ownership boundary, dependency review, package
-catalog entry, full quality gates, documentation, changelog, license, security
-policy, compatibility plan, and release dry-run.
-
-## Source Documentation
-
-Install the checksum-pinned public verifier declared in `.golib.yaml`.
-`make source-docs-check` validates objective Go comment, marker, link and
-generated-producer structure; `make check`, `make check-full` and `make ci`
-require it before their existing checks. Shared CI runs the same strict
-contract and includes its result in Required. This is structural enforcement,
-not a substitute for source-truth review or behavioral verification.
+require an explicit purpose, ownership boundary, dependency review, full
+quality gates, documentation, changelog, license, security policy and
+compatibility plan.
